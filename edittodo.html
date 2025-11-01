@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Edit the task <b id="d1"></b></h1>
+    <form onsubmit="updatetodo(event)" >
+                <input type="text" name="title" placeholder="title" onchange="update(event)"/>
+                <input type="text" name="status" placeholder="status" onchange="update(event)"/>
+                <input type="text" name="category" placeholder="category" onchange="update(event)"/>
+                <button type="submit">submit</button>
+    </form>
+    <script>
+        console.log(window.location.search)
+        var url = new URLSearchParams(window.location.search)
+        var id = null;
+        var todos ={}
+        console.log(url)
+        for(var k of url.values()){ 
+            id = k;
+            console.log(k)
+            fetch(`http://localhost:3500/todos/todobyID/${id}`)
+            .then((res) => res.json())
+            .then(data => {
+                todos = {...data}
+                document.getElementsByName("title")[0].value = data.title
+                document.getElementsByName("status")[0].value = data.status
+                document.getElementsByName("category")[0].value = data.category
+            })
+        }
+        document.getElementById("d1").innerText = id
+
+        function updatetodo(ev){
+            ev.preventDefault();
+            console.log("intodoupdate")
+            console.log("body data",JSON.stringify(todos))
+            fetch(`http://localhost:3500/todos/updatetodobyId/${id}`,{
+                method:"PUT",
+                headers:{
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify(todos)
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log(data);
+                alert("Todo updated successfully!");
+                window.location.href = "todolist.html";
+            });
+        }
+        function update(ev){
+            todos[ev.target.name] = ev.target.value;
+        }
+
+    </script>
+</body>
+</html>

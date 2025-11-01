@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form action="http://localhost:3500/todos/addnewtodo" method="POST" >
+                <input type="text" name="title" placeholder="title" />
+                <input type="text" name="status" placeholder="status" />
+                <input type="text" name="category" placeholder="category" />
+                <button type="submit">submit</button>
+    </form>
+    <ul id="todo">
+
+    </ul>
+    <script>
+        function deletetodo(id){
+            fetch(`http://localhost:3500/todos/deletetodobyId/${id}`,{
+                method:"DELETE"
+            }).then((res) => res.json())
+            .then(data => {
+                console.log(data) 
+                location.reload()
+            })
+        }
+        function edittodo(id){
+            window.location.href = `http://localhost:3500/edittodo.html?id=${id}`;
+        }
+        fetch("http://localhost:3500/todos/alltodos")
+        .then(res => res.json())
+        .then(data => {
+            data.forEach((data) => {
+                var todotitle = document.createElement("span")
+                todotitle.innerText = data.title;
+                var deletebutton = document.createElement("button")
+                deletebutton.innerText = "delete"
+                deletebutton.onclick = function(){
+                    deletetodo(data._id)
+                }
+                var editbutton = document.createElement("button")
+                editbutton.innerText = "edit"
+                editbutton.onclick = function(){edittodo(data._id)}
+                var nlist = document.createElement("li")
+                nlist.appendChild(todotitle)
+                nlist.appendChild(deletebutton)
+                nlist.appendChild(editbutton)
+                document.getElementById("todo").appendChild(nlist)
+            })
+        })
+    </script>
+</body>
+</html>
